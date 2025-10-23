@@ -273,21 +273,21 @@
                 <div class="pet-options">
                     <div class="pet-option" onclick="selectPet('pet1')">
                         <div class="pet-option-image">
-                            <img src="images/pets/pet1-default.png" alt="Pet 1" style="width: 48px; height: 48px; object-fit: contain;">
+                            <img id="pet1-select-img" alt="Pet 1" style="width: 48px; height: 48px; object-fit: contain;">
                         </div>
                         <div class="pet-option-desc">Loyal and energetic companion</div>
                     </div>
                     
                     <div class="pet-option" onclick="selectPet('pet2')">
                         <div class="pet-option-image">
-                            <img src="images/pets/pet2-default.png" alt="Pet 2" style="width: 48px; height: 48px; object-fit: contain;">
+                            <img id="pet2-select-img" alt="Pet 2" style="width: 48px; height: 48px; object-fit: contain;">
                         </div>
                         <div class="pet-option-desc">Independent and playful friend</div>
                     </div>
                     
                     <div class="pet-option" onclick="selectPet('pet3')">
                         <div class="pet-option-image">
-                            <img src="images/pets/pet3-default.png" alt="Pet 3" style="width: 48px; height: 48px; object-fit: contain;">
+                            <img id="pet3-select-img" alt="Pet 3" style="width: 48px; height: 48px; object-fit: contain;">
                         </div>
                         <div class="pet-option-desc">Cheerful and chirpy companion</div>
                     </div>
@@ -338,6 +338,7 @@
         </div>
     </div>
 
+<script src="pet_images.js"></script>
 <script>
         let currentPet = null;
         let petTypes = null;
@@ -404,9 +405,9 @@
                 imageState = 'default';
             }
             
-            // Set the image source based on pet type and state
-            const imageSrc = `images/pets/${pet.type}-${imageState}.png`;
-            petImage.src = imageSrc;
+            // Set the image source based on pet type and state using base64 data
+            const imageFilename = `${pet.type}-${imageState}.png`;
+            petImage.src = getPetImage(imageFilename);
             
             // Update status message
             const status = document.getElementById('statusMessage');
@@ -460,6 +461,11 @@
             petTypes = types;
             document.getElementById('petSelectionScreen').style.display = 'block';
             document.getElementById('mainScreen').style.display = 'none';
+            
+            // Set up pet selection images
+            document.getElementById('pet1-select-img').src = getPetImage('pet1-default.png');
+            document.getElementById('pet2-select-img').src = getPetImage('pet2-default.png');
+            document.getElementById('pet3-select-img').src = getPetImage('pet3-default.png');
         }
         
         function showMainScreen() {

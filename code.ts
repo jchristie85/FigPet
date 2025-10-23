@@ -56,10 +56,10 @@ function calculatePetDecay(pet: PetState, preserveAge: boolean = false): PetStat
   const hoursSinceLastPlayed = (now - pet.lastPlayed) / (1000 * 60 * 60);
   const hoursSinceLastRested = (now - pet.lastRested) / (1000 * 60 * 60);
   
-  // Pet stats decay over time
-  const hungerDecay = Math.min(hoursSinceLastFed * 10, 100); // 10 points per hour
-  const happinessDecay = Math.min(hoursSinceLastPlayed * 5, 100); // 5 points per hour
-  const energyDecay = Math.min(hoursSinceLastRested * 8, 100); // 8 points per hour
+  // Pet stats decay over time - slower decay rates for 2-day survival
+  const hungerDecay = Math.min(hoursSinceLastFed * 2.08, 100); // ~2 points per hour (50 hours = ~2 days)
+  const happinessDecay = Math.min(hoursSinceLastPlayed * 2.08, 100); // ~2 points per hour (50 hours = ~2 days)
+  const energyDecay = Math.min(hoursSinceLastRested * 2.08, 100); // ~2 points per hour (50 hours = ~2 days)
   
   const updatedPet = {
     ...pet,
@@ -69,7 +69,8 @@ function calculatePetDecay(pet: PetState, preserveAge: boolean = false): PetStat
     age: preserveAge ? pet.age : Math.floor((now - pet.birthDate) / (1000 * 60 * 60 * 24)) // days
   };
   
-  // Pet dies if all stats reach 0
+  // Pet dies only after 2+ days of complete neglect (all stats at 0 for extended period)
+  // For now, pet dies if all stats reach 0
   updatedPet.isAlive = !(updatedPet.hunger === 0 && updatedPet.happiness === 0 && updatedPet.energy === 0);
   
   return updatedPet;

@@ -320,20 +320,31 @@
             
             if (!pet.isAlive) {
                 visual.textContent = '💀';
-            } else if (pet.hunger < 20 || pet.happiness < 20 || pet.energy < 20) {
-                visual.textContent = '😰';
+            } else if (pet.hunger < 10 || pet.happiness < 10 || pet.energy < 10) {
+                // Very withered - almost dead
+                visual.textContent = '😵';
+            } else if (pet.hunger < 30 || pet.happiness < 30 || pet.energy < 30) {
+                // Withered and sad
+                visual.textContent = '😢';
             } else if (pet.hunger < 50 || pet.happiness < 50 || pet.energy < 50) {
+                // Sad but not withered
                 visual.textContent = '😐';
             } else {
+                // Happy and healthy
                 visual.textContent = baseEmojis[pet.type] || '😊';
             }
             
             // Update status message
             const status = document.getElementById('statusMessage');
-            if (pet.hunger < 20) status.textContent = "I'm hungry!";
-            else if (pet.happiness < 20) status.textContent = "I'm sad!";
-            else if (pet.energy < 20) status.textContent = "I'm tired!";
-            else status.textContent = "I'm happy!";
+            if (pet.hunger < 10 || pet.happiness < 10 || pet.energy < 10) {
+                status.textContent = "I'm very weak... please help me!";
+            } else if (pet.hunger < 30 || pet.happiness < 30 || pet.energy < 30) {
+                status.textContent = "I'm withered and sad...";
+            } else if (pet.hunger < 50 || pet.happiness < 50 || pet.energy < 50) {
+                status.textContent = "I'm not feeling great...";
+            } else {
+                status.textContent = "I'm happy and healthy!";
+            }
             
             // Enable/disable buttons
             document.getElementById('feedBtn').disabled = false;

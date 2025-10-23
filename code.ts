@@ -1,37 +1,128 @@
-// This plugin will open a window to prompt the user to enter a number, and
-// it will then create that many rectangles on the screen.
+// FigPet - A Tamagotchi-style virtual pet plugin for Figma
+// This plugin creates and maintains a virtual pet that persists between sessions
 
-// This file holds the main code for plugins. Code in this file has access to
-// the *figma document* via the figma global object.
-// You can access browser APIs in the <script> tag inside "ui.html" which has a
-// full browser environment (See https://www.figma.com/plugin-docs/how-plugins-run).
+interface PetState {
+  name: string;
+  hunger: number;        // 0-100, decreases over time
+  happiness: number;     // 0-100, decreases over time
+  energy: number;        // 0-100, decreases over time
+  lastFed: number;       // timestamp of last feeding
+  lastPlayed: number;    // timestamp of last play session
+  lastRested: number;    // timestamp of last rest
+  age: number;           // days since birth
+  isAlive: boolean;
+  birthDate: number;     // timestamp of creation
+}
 
-// This shows the HTML page in "ui.html".
-figma.showUI(__html__);
+// Default pet state
+const defaultPetState: PetState = {
+  name: "FigPet",
+  hunger: 100,
+  happiness: 100,
+  energy: 100,
+  lastFed: Date.now(),
+  lastPlayed: Date.now(),
+  lastRested: Date.now(),
+  age: 0,
+  isAlive: true,
+  birthDate: Date.now()
+};
 
-// Calls to "parent.postMessage" from within the HTML page will trigger this
-// callback. The callback will be passed the "pluginMessage" property of the
-// posted message.
-figma.ui.onmessage =  (msg: {type: string, count: number}) => {
-  // One way of distinguishing between different types of messages sent from
-  // your HTML page is to use an object with a "type" property like this.
-  if (msg.type === 'create-shapes') {
-    // This plugin creates rectangles on the screen.
-    const numberOfRectangles = msg.count;
+// Calculate time-based decay for pet stats
+function calculatePetDecay(pet: PetState): PetState {
+  const now = Date.now();
+  const hoursSinceLastFed = (now - pet.lastFed) / (1000 * 60 * 60);
+  const hoursSinceLastPlayed = (now - pet.lastPlayed) / (1000 * 60 * 60);
+  const hoursSinceLastRested = (now - pet.lastRested) / (1000 * 60 * 60);
+  
+  // Pet stats decay over time
+  const hungerDecay = Math.min(hoursSinceLastFed * 10, 100); // 10 points per hour
+  const happinessDecay = Math.min(hoursSinceLastPlayed * 5, 100); // 5 points per hour
+  const energyDecay = Math.min(hoursSinceLastRested * 8, 100); // 8 points per hour
+  
+  const updatedPet = {
+    ...pet,
+    hunger: Math.max(0, pet.hunger - hungerDecay),
+    happiness: Math.max(0, pet.happiness - happinessDecay),
+    energy: Math.max(0, pet.energy - energyDecay),
+    age: Math.floor((now - pet.birthDate) / (1000 * 60 * 60 * 24)) // days
+  };
+  
+  // Pet dies if all stats reach 0
+  updatedPet.isAlive = !(updatedPet.hunger === 0 && updatedPet.happiness === 0 && updatedPet.energy === 0);
+  
+  return updatedPet;
+}
 
-    const nodes: SceneNode[] = [];
-    for (let i = 0; i < numberOfRectangles; i++) {
-      const rect = figma.createRectangle();
-      rect.x = i * 150;
-      rect.fills = [{ type: 'SOLID', color: { r: 1, g: 0.5, b: 0 } }];
-      figma.currentPage.appendChild(rect);
-      nodes.push(rect);
-    }
-    figma.currentPage.selection = nodes;
-    figma.viewport.scrollAndZoomIntoView(nodes);
+// Show the UI
+figma.showUI(__html__, { width: 300, height: 400 });
+
+// Load pet state on plugin start
+figma.clientStorage.getAsync('figpet-state').then((savedState: PetState | undefined) => {
+  const petState = savedState ? calculatePetDecay(savedState) : defaultPetState;
+  
+  // Send initial pet state to UI
+  figma.ui.postMessage({
+    type: 'pet-loaded',
+    pet: petState
+  });
+  
+  // Save updated state after decay calculation
+  figma.clientStorage.setAsync('figpet-state', petState);
+});
+
+// Handle messages from UI
+figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
+  const currentState = await figma.clientStorage.getAsync('figpet-state') || defaultPetState;
+  const pet = calculatePetDecay(currentState);
+  
+  if (!pet.isAlive) {
+    figma.ui.postMessage({
+      type: 'pet-dead',
+      pet: pet
+    });
+    figma.closePlugin();
+    return;
   }
-
-  // Make sure to close the plugin when you're done. Otherwise the plugin will
-  // keep running, which shows the cancel button at the bottom of the screen.
-  figma.closePlugin();
+  
+  switch (msg.type) {
+    case 'feed':
+      pet.hunger = Math.min(100, pet.hunger + 30);
+      pet.lastFed = Date.now();
+      break;
+      
+    case 'play':
+      pet.happiness = Math.min(100, pet.happiness + 25);
+      pet.energy = Math.max(0, pet.energy - 15);
+      pet.lastPlayed = Date.now();
+      break;
+      
+    case 'rest':
+      pet.energy = Math.min(100, pet.energy + 40);
+      pet.happiness = Math.max(0, pet.happiness - 5);
+      pet.lastRested = Date.now();
+      break;
+      
+    case 'rename':
+      pet.name = msg.name || pet.name;
+      break;
+      
+    case 'reset':
+      const newPet = { ...defaultPetState, name: pet.name };
+      await figma.clientStorage.setAsync('figpet-state', newPet);
+      figma.ui.postMessage({
+        type: 'pet-loaded',
+        pet: newPet
+      });
+      return;
+  }
+  
+  // Save updated pet state
+  await figma.clientStorage.setAsync('figpet-state', pet);
+  
+  // Send updated state back to UI
+  figma.ui.postMessage({
+    type: 'pet-updated',
+    pet: pet
+  });
 };

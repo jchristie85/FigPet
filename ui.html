@@ -1,5 +1,264 @@
-<h2>Rectangle Creator</h2>
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            max-width: 280px;
+            margin: 0 auto;
+        }
+        
+        .pet-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .pet-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .pet-age {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .pet-visual {
+            font-size: 48px;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .stat-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .stat-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+        
+        .hunger-fill { background: #ff6b6b; }
+        .happiness-fill { background: #4ecdc4; }
+        .energy-fill { background: #45b7d1; }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn.feed { background: rgba(255, 107, 107, 0.3); }
+        .btn.play { background: rgba(78, 205, 196, 0.3); }
+        .btn.rest { background: rgba(69, 183, 209, 0.3); }
+        .btn.reset { background: rgba(255, 193, 7, 0.3); }
+        
+        .status-message {
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+        
+        .dead-pet {
+            opacity: 0.5;
+        }
+        
+        .dead-pet .pet-visual {
+            animation: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="pet-display" id="petDisplay">
+            <div class="pet-name" id="petName">Loading...</div>
+            <div class="pet-age" id="petAge">Age: 0 days</div>
+            <div class="pet-visual" id="petVisual">🐾</div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Hunger</div>
+                    <div class="stat-bar">
+                        <div class="stat-fill hunger-fill" id="hungerBar" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Happiness</div>
+                    <div class="stat-bar">
+                        <div class="stat-fill happiness-fill" id="happinessBar" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Energy</div>
+                    <div class="stat-bar">
+                        <div class="stat-fill energy-fill" id="energyBar" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-message" id="statusMessage">Welcome to FigPet!</div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn feed" id="feedBtn" onclick="feedPet()">🍎 Feed</button>
+            <button class="btn play" id="playBtn" onclick="playWithPet()">🎮 Play</button>
+            <button class="btn rest" id="restBtn" onclick="restPet()">😴 Rest</button>
+            <button class="btn reset" id="resetBtn" onclick="resetPet()">🔄 Reset</button>
+        </div>
+    </div>
 
-<script>
-
-</script>
+    <script>
+        let currentPet = null;
+        
+        // Listen for messages from the plugin
+        window.onmessage = (event) => {
+            const message = event.data.pluginMessage;
+            
+            switch (message.type) {
+                case 'pet-loaded':
+                case 'pet-updated':
+                    updatePetDisplay(message.pet);
+                    break;
+                case 'pet-dead':
+                    showDeadPet(message.pet);
+                    break;
+            }
+        };
+        
+        function updatePetDisplay(pet) {
+            currentPet = pet;
+            
+            document.getElementById('petName').textContent = pet.name;
+            document.getElementById('petAge').textContent = `Age: ${pet.age} days`;
+            document.getElementById('hungerBar').style.width = `${pet.hunger}%`;
+            document.getElementById('happinessBar').style.width = `${pet.happiness}%`;
+            document.getElementById('energyBar').style.width = `${pet.energy}%`;
+            
+            // Update pet visual based on mood
+            const visual = document.getElementById('petVisual');
+            if (pet.hunger < 20 || pet.happiness < 20 || pet.energy < 20) {
+                visual.textContent = '😰';
+            } else if (pet.hunger < 50 || pet.happiness < 50 || pet.energy < 50) {
+                visual.textContent = '😐';
+            } else {
+                visual.textContent = '😊';
+            }
+            
+            // Update status message
+            const status = document.getElementById('statusMessage');
+            if (pet.hunger < 20) status.textContent = "I'm hungry!";
+            else if (pet.happiness < 20) status.textContent = "I'm sad!";
+            else if (pet.energy < 20) status.textContent = "I'm tired!";
+            else status.textContent = "I'm happy!";
+            
+            // Enable/disable buttons
+            document.getElementById('feedBtn').disabled = false;
+            document.getElementById('playBtn').disabled = pet.energy < 10;
+            document.getElementById('restBtn').disabled = false;
+        }
+        
+        function showDeadPet(pet) {
+            currentPet = pet;
+            document.getElementById('petDisplay').classList.add('dead-pet');
+            document.getElementById('petVisual').textContent = '💀';
+            document.getElementById('statusMessage').textContent = `${pet.name} has passed away...`;
+            
+            // Disable all buttons except reset
+            document.getElementById('feedBtn').disabled = true;
+            document.getElementById('playBtn').disabled = true;
+            document.getElementById('restBtn').disabled = true;
+        }
+        
+        function feedPet() {
+            parent.postMessage({ pluginMessage: { type: 'feed' } }, '*');
+        }
+        
+        function playWithPet() {
+            parent.postMessage({ pluginMessage: { type: 'play' } }, '*');
+        }
+        
+        function restPet() {
+            parent.postMessage({ pluginMessage: { type: 'rest' } }, '*');
+        }
+        
+        function resetPet() {
+            if (confirm('Are you sure you want to reset your pet? This cannot be undone!')) {
+                parent.postMessage({ pluginMessage: { type: 'reset' } }, '*');
+            }
+        }
+    </script>
+</body>
+</html>

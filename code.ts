@@ -76,7 +76,7 @@ function calculatePetDecay(pet: PetState, preserveAge: boolean = false): PetStat
 }
 
 // Show the UI
-figma.showUI(__html__, { width: 300, height: 400 });
+figma.showUI(__html__, { width: 600, height: 400 });
 
 // Load pet state on plugin start
 figma.clientStorage.getAsync('figpet-state').then((savedState: PetState | undefined) => {

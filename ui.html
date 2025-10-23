@@ -13,7 +13,7 @@
         }
         
         .container {
-            max-width: 280px;
+            max-width: 580px;
             margin: 0 auto;
         }
         
@@ -144,9 +144,10 @@
         /* Pet Selection Screen Styles */
         .pet-options {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             gap: 12px;
             margin-top: 20px;
+            justify-content: space-between;
         }
         
         .pet-option {
@@ -179,6 +180,30 @@
         .pet-option-desc {
             font-size: 12px;
             opacity: 0.8;
+        }
+        
+        /* Main Screen Horizontal Layout */
+        .main-screen {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .main-screen .pet-display {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .main-screen .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 200px;
+        }
+        
+        .main-screen .controls .btn {
+            width: 100%;
+            text-align: center;
         }
     </style>
 </head>
@@ -213,7 +238,7 @@
         </div>
         
         <!-- Main Pet Care Screen -->
-        <div id="mainScreen">
+        <div id="mainScreen" class="main-screen">
             <div class="pet-display" id="petDisplay">
                 <div class="pet-name" id="petName">Loading...</div>
                 <div class="pet-age" id="petAge">Age: 0 days</div>

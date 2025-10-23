@@ -124,6 +124,7 @@
         .btn.play { background: rgba(78, 205, 196, 0.3); }
         .btn.rest { background: rgba(69, 183, 209, 0.3); }
         .btn.reset { background: rgba(255, 193, 7, 0.3); }
+        .btn.test { background: rgba(156, 39, 176, 0.3); }
         
         .status-message {
             text-align: center;
@@ -247,6 +248,7 @@
                 <button class="btn play" id="playBtn" onclick="playWithPet()">🎮 Play</button>
                 <button class="btn rest" id="restBtn" onclick="restPet()">😴 Rest</button>
                 <button class="btn reset" id="resetBtn" onclick="resetPet()">🔄 New Pet</button>
+                <button class="btn test" id="testBtn" onclick="advanceTime()">⏰ +1 Day</button>
             </div>
         </div>
     </div>
@@ -362,6 +364,10 @@
                     petType: petType 
                 } 
             }, '*');
+        }
+        
+        function advanceTime() {
+            parent.postMessage({ pluginMessage: { type: 'advance-time' } }, '*');
         }
     </script>
 </body>

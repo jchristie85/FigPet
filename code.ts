@@ -159,6 +159,21 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
         petTypes: petTypes
       });
       return;
+      
+    case 'advance-time':
+      // Test function: advance time by 1 day
+      const advancedPet = {
+        ...pet,
+        lastFed: pet.lastFed - (24 * 60 * 60 * 1000), // Subtract 1 day
+        lastPlayed: pet.lastPlayed - (24 * 60 * 60 * 1000), // Subtract 1 day
+        lastRested: pet.lastRested - (24 * 60 * 60 * 1000) // Subtract 1 day
+      };
+      await figma.clientStorage.setAsync('figpet-state', advancedPet);
+      figma.ui.postMessage({
+        type: 'pet-updated',
+        pet: calculatePetDecay(advancedPet)
+      });
+      return;
   }
   
   // Save updated pet state

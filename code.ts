@@ -50,7 +50,7 @@ const defaultPetState: PetState = {
 };
 
 // Calculate time-based decay for pet stats
-function calculatePetDecay(pet: PetState): PetState {
+function calculatePetDecay(pet: PetState, preserveAge: boolean = false): PetState {
   const now = Date.now();
   const hoursSinceLastFed = (now - pet.lastFed) / (1000 * 60 * 60);
   const hoursSinceLastPlayed = (now - pet.lastPlayed) / (1000 * 60 * 60);
@@ -66,7 +66,7 @@ function calculatePetDecay(pet: PetState): PetState {
     hunger: Math.max(0, pet.hunger - hungerDecay),
     happiness: Math.max(0, pet.happiness - happinessDecay),
     energy: Math.max(0, pet.energy - energyDecay),
-    age: Math.floor((now - pet.birthDate) / (1000 * 60 * 60 * 24)) // days
+    age: preserveAge ? pet.age : Math.floor((now - pet.birthDate) / (1000 * 60 * 60 * 24)) // days
   };
   
   // Pet dies if all stats reach 0
@@ -174,8 +174,8 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
         lastRested: pet.lastRested - oneDayInMs, // Subtract 1 day
         age: pet.age + 1 // Manually increment age by 1 day
       };
-      // Calculate decay and update age
-      const decayedPet = calculatePetDecay(advancedPet);
+      // Calculate decay and preserve the manually set age
+      const decayedPet = calculatePetDecay(advancedPet, true);
       await figma.clientStorage.setAsync('figpet-state', decayedPet);
       figma.ui.postMessage({
         type: 'pet-updated',

@@ -178,14 +178,17 @@
         
         /* Main Screen Horizontal Layout */
         .main-screen {
-            display: flex;
+            display: flex !important;
+            flex-direction: row !important;
             gap: 20px;
             align-items: flex-start;
+            width: 100%;
         }
         
         .main-screen .pet-display {
             flex: 1;
             min-width: 0;
+            margin-bottom: 0;
         }
         
         .main-screen .controls {
@@ -193,12 +196,14 @@
             flex-direction: column !important;
             gap: 12px;
             min-width: 200px;
+            max-width: 250px;
             margin-bottom: 0;
         }
         
         .main-screen .controls .btn {
             width: 100%;
             text-align: center;
+            margin: 0;
         }
     </style>
 </head>

@@ -162,16 +162,20 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
       
     case 'advance-time':
       // Test function: advance time by 1 day
+      const oneDayInMs = 24 * 60 * 60 * 1000;
       const advancedPet = {
         ...pet,
-        lastFed: pet.lastFed - (24 * 60 * 60 * 1000), // Subtract 1 day
-        lastPlayed: pet.lastPlayed - (24 * 60 * 60 * 1000), // Subtract 1 day
-        lastRested: pet.lastRested - (24 * 60 * 60 * 1000) // Subtract 1 day
+        lastFed: pet.lastFed - oneDayInMs, // Subtract 1 day
+        lastPlayed: pet.lastPlayed - oneDayInMs, // Subtract 1 day
+        lastRested: pet.lastRested - oneDayInMs, // Subtract 1 day
+        age: pet.age + 1 // Manually increment age by 1 day
       };
-      await figma.clientStorage.setAsync('figpet-state', advancedPet);
+      // Calculate decay and update age
+      const decayedPet = calculatePetDecay(advancedPet);
+      await figma.clientStorage.setAsync('figpet-state', decayedPet);
       figma.ui.postMessage({
         type: 'pet-updated',
-        pet: calculatePetDecay(advancedPet)
+        pet: decayedPet
       });
       return;
   }

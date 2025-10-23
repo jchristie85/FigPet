@@ -61,6 +61,9 @@ function calculatePetDecay(pet: PetState, preserveAge: boolean = false): PetStat
   const happinessDecay = Math.min(hoursSinceLastPlayed * 1.39, 100); // ~1.4 points per hour (72 hours = ~3 days)
   const energyDecay = Math.min(hoursSinceLastRested * 1.39, 100); // ~1.4 points per hour (72 hours = ~3 days)
   
+  // Debug logging
+  console.log(`Hours since last fed: ${hoursSinceLastFed.toFixed(2)}, Hunger decay: ${hungerDecay.toFixed(2)}`);
+  
   const updatedPet = {
     ...pet,
     hunger: Math.max(0, pet.hunger - hungerDecay),

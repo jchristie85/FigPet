@@ -170,9 +170,11 @@
             border-color: rgba(255, 255, 255, 0.3);
         }
         
-        .pet-option-emoji {
-            font-size: 32px;
+        .pet-option-image {
             margin-bottom: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         
         .pet-option-name {
@@ -227,19 +229,25 @@
                 
                 <div class="pet-options">
                     <div class="pet-option" onclick="selectPet('dog')">
-                        <div class="pet-option-emoji">🐕</div>
+                        <div class="pet-option-image">
+                            <img src="images/pets/dog/default.png" alt="Dog" style="width: 48px; height: 48px; object-fit: contain;">
+                        </div>
                         <div class="pet-option-name">Buddy</div>
                         <div class="pet-option-desc">Loyal and energetic companion</div>
                     </div>
                     
                     <div class="pet-option" onclick="selectPet('cat')">
-                        <div class="pet-option-emoji">🐱</div>
+                        <div class="pet-option-image">
+                            <img src="images/pets/cat/default.png" alt="Cat" style="width: 48px; height: 48px; object-fit: contain;">
+                        </div>
                         <div class="pet-option-name">Whiskers</div>
                         <div class="pet-option-desc">Independent and playful friend</div>
                     </div>
                     
                     <div class="pet-option" onclick="selectPet('bird')">
-                        <div class="pet-option-emoji">🐦</div>
+                        <div class="pet-option-image">
+                            <img src="images/pets/bird/default.png" alt="Bird" style="width: 48px; height: 48px; object-fit: contain;">
+                        </div>
                         <div class="pet-option-name">Tweetie</div>
                         <div class="pet-option-desc">Cheerful and chirpy companion</div>
                     </div>
@@ -252,7 +260,9 @@
             <div class="pet-display" id="petDisplay">
                 <div class="pet-name" id="petName">Loading...</div>
                 <div class="pet-age" id="petAge">Age: 0 days</div>
-                <div class="pet-visual" id="petVisual">🐾</div>
+                <div class="pet-visual" id="petVisual">
+                    <img id="petImage" src="" alt="Pet" style="width: 64px; height: 64px; object-fit: contain;">
+                </div>
                 
                 <div class="stats">
                     <div class="stat">
@@ -324,35 +334,39 @@
             const hoursSinceLastFed = (Date.now() - pet.lastFed) / (1000 * 60 * 60);
             const hungerBar = document.getElementById('hungerBar');
             
+            console.log(`Hours since last fed: ${hoursSinceLastFed.toFixed(2)}, Pet alive: ${pet.isAlive}`);
+            
             if (hoursSinceLastFed >= 48 && pet.isAlive) {
+                console.log('Adding flashing class to hunger bar');
                 hungerBar.classList.add('flashing');
             } else {
+                console.log('Removing flashing class from hunger bar');
                 hungerBar.classList.remove('flashing');
             }
             
-            // Update pet visual based on type and mood
-            const visual = document.getElementById('petVisual');
-            const baseEmojis = {
-                dog: '🐕',
-                cat: '🐱', 
-                bird: '🐦'
-            };
+            // Update pet visual based on type and mood using images
+            const petImage = document.getElementById('petImage');
+            let imageState = 'default';
             
             if (!pet.isAlive) {
-                visual.textContent = '💀';
+                imageState = 'passed-away';
             } else if (pet.hunger < 10 || pet.happiness < 10 || pet.energy < 10) {
                 // Very withered - almost dead
-                visual.textContent = '😵';
+                imageState = 'tired';
             } else if (pet.hunger < 30 || pet.happiness < 30 || pet.energy < 30) {
                 // Withered and sad
-                visual.textContent = '😢';
+                imageState = 'sad';
             } else if (pet.hunger < 50 || pet.happiness < 50 || pet.energy < 50) {
                 // Sad but not withered
-                visual.textContent = '😐';
+                imageState = 'sad';
             } else {
                 // Happy and healthy
-                visual.textContent = baseEmojis[pet.type] || '😊';
+                imageState = 'default';
             }
+            
+            // Set the image source based on pet type and state
+            const imageSrc = `images/pets/${pet.type}/${imageState}.png`;
+            petImage.src = imageSrc;
             
             // Update status message
             const status = document.getElementById('statusMessage');

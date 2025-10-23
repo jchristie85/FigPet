@@ -18,18 +18,18 @@ interface PetState {
 
 // Pet type configurations
 const petTypes = {
-  dog: {
-    name: "Buddy",
+  pet1: {
+    name: "Pet 1",
     emoji: "🐕",
     description: "Loyal and energetic companion"
   },
-  cat: {
-    name: "Whiskers", 
+  pet2: {
+    name: "Pet 2", 
     emoji: "🐱",
     description: "Independent and playful friend"
   },
-  bird: {
-    name: "Tweetie",
+  pet3: {
+    name: "Pet 3",
     emoji: "🐦", 
     description: "Cheerful and chirpy companion"
   }
@@ -38,7 +38,7 @@ const petTypes = {
 // Default pet state
 const defaultPetState: PetState = {
   name: "FigPet",
-  type: "dog",
+  type: "pet1",
   hunger: 100,
   happiness: 100,
   energy: 100,

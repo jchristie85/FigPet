@@ -271,23 +271,23 @@
                 </div>
                 
                 <div class="pet-options">
-                    <div class="pet-option" onclick="selectPet('dog')">
+                    <div class="pet-option" onclick="selectPet('pet1')">
                         <div class="pet-option-image">
-                            <img src="images/pets/dog/default.png" alt="Dog" style="width: 48px; height: 48px; object-fit: contain;">
+                            <img src="images/pets/pet1-default.png" alt="Pet 1" style="width: 48px; height: 48px; object-fit: contain;">
                         </div>
                         <div class="pet-option-desc">Loyal and energetic companion</div>
                     </div>
                     
-                    <div class="pet-option" onclick="selectPet('cat')">
+                    <div class="pet-option" onclick="selectPet('pet2')">
                         <div class="pet-option-image">
-                            <img src="images/pets/cat/default.png" alt="Cat" style="width: 48px; height: 48px; object-fit: contain;">
+                            <img src="images/pets/pet2-default.png" alt="Pet 2" style="width: 48px; height: 48px; object-fit: contain;">
                         </div>
                         <div class="pet-option-desc">Independent and playful friend</div>
                     </div>
                     
-                    <div class="pet-option" onclick="selectPet('bird')">
+                    <div class="pet-option" onclick="selectPet('pet3')">
                         <div class="pet-option-image">
-                            <img src="images/pets/bird/default.png" alt="Bird" style="width: 48px; height: 48px; object-fit: contain;">
+                            <img src="images/pets/pet3-default.png" alt="Pet 3" style="width: 48px; height: 48px; object-fit: contain;">
                         </div>
                         <div class="pet-option-desc">Cheerful and chirpy companion</div>
                     </div>
@@ -338,7 +338,7 @@
         </div>
     </div>
 
-    <script>
+<script>
         let currentPet = null;
         let petTypes = null;
         
@@ -405,7 +405,7 @@
             }
             
             // Set the image source based on pet type and state
-            const imageSrc = `images/pets/${pet.type}/${imageState}.png`;
+            const imageSrc = `images/pets/${pet.type}-${imageState}.png`;
             petImage.src = imageSrc;
             
             // Update status message
@@ -507,6 +507,6 @@
                 }
             }
         }
-    </script>
+</script>
 </body>
 </html>

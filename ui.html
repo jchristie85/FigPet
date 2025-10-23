@@ -188,6 +188,43 @@
             opacity: 0.8;
         }
         
+        /* Pet Name Input */
+        .pet-name-input {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .pet-name-input label {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .pet-name-input input {
+            width: 200px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .pet-name-input input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .pet-name-input input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
         /* Main Screen Horizontal Layout */
         .main-screen {
             display: flex !important;
@@ -226,6 +263,12 @@
             <div class="pet-display">
                 <div class="pet-name">Choose Your Pet!</div>
                 <div class="status-message">Select a companion to care for</div>
+                
+                <!-- Pet Name Input -->
+                <div class="pet-name-input">
+                    <label for="petNameInput">Name your pet:</label>
+                    <input type="text" id="petNameInput" placeholder="Enter pet name..." maxlength="20" onkeypress="handleNameInput(event)">
+                </div>
                 
                 <div class="pet-options">
                     <div class="pet-option" onclick="selectPet('dog')">
@@ -428,16 +471,44 @@
         }
         
         function selectPet(petType) {
+            const petNameInput = document.getElementById('petNameInput');
+            const petName = petNameInput.value.trim();
+            
+            // Check if pet name is provided
+            if (!petName) {
+                alert('Please enter a name for your pet!');
+                petNameInput.focus();
+                return;
+            }
+            
+            // Validate pet name length
+            if (petName.length < 2) {
+                alert('Pet name must be at least 2 characters long!');
+                petNameInput.focus();
+                return;
+            }
+            
             parent.postMessage({ 
                 pluginMessage: { 
                     type: 'select-pet', 
-                    petType: petType 
+                    petType: petType,
+                    petName: petName
                 } 
             }, '*');
         }
         
         function advanceTime() {
             parent.postMessage({ pluginMessage: { type: 'advance-time' } }, '*');
+        }
+        
+        function handleNameInput(event) {
+            if (event.key === 'Enter') {
+                // When Enter is pressed, focus on the first pet option to allow selection
+                const firstPetOption = document.querySelector('.pet-option');
+                if (firstPetOption) {
+                    firstPetOption.focus();
+                }
+            }
         }
     </script>
 </body>

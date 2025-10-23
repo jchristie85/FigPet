@@ -1,3 +1,4 @@
+
 // FigPet - A Tamagotchi-style virtual pet plugin for Figma
 // This plugin creates and maintains a virtual pet that persists between sessions
 
@@ -118,11 +119,12 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
   }
   
   if (msg.type === 'select-pet') {
-    // Create new pet with selected type
+    // Create new pet with selected type and custom name
     const selectedType = msg.petType as keyof typeof petTypes;
+    const customName = msg.petName || petTypes[selectedType].name;
     const newPet = {
       ...defaultPetState,
-      name: petTypes[selectedType].name,
+      name: customName,
       type: selectedType
     };
     await figma.clientStorage.setAsync('figpet-state', newPet);

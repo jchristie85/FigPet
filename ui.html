@@ -85,12 +85,6 @@
         .happiness-fill { background: #4ecdc4; }
         .energy-fill { background: #45b7d1; }
         
-        .controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
         
         .btn {
             background: rgba(255, 255, 255, 0.2);
@@ -195,10 +189,11 @@
         }
         
         .main-screen .controls {
-            display: flex;
-            flex-direction: column;
+            display: flex !important;
+            flex-direction: column !important;
             gap: 12px;
             min-width: 200px;
+            margin-bottom: 0;
         }
         
         .main-screen .controls .btn {

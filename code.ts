@@ -129,6 +129,39 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
     return;
   }
   
+  // Handle advance-time separately to allow testing even with dead pets
+  if (msg.type === 'advance-time') {
+    const currentState = await figma.clientStorage.getAsync('figpet-state') || defaultPetState;
+    const pet = calculatePetDecay(currentState);
+    
+    // Test function: advance time by 1 day
+    const oneDayInMs = 24 * 60 * 60 * 1000;
+    const advancedPet = {
+      ...pet,
+      lastFed: pet.lastFed - oneDayInMs, // Subtract 1 day
+      lastPlayed: pet.lastPlayed - oneDayInMs, // Subtract 1 day
+      lastRested: pet.lastRested - oneDayInMs, // Subtract 1 day
+      age: pet.age + 1 // Manually increment age by 1 day
+    };
+    // Calculate decay and preserve the manually set age
+    const decayedPet = calculatePetDecay(advancedPet, true);
+    await figma.clientStorage.setAsync('figpet-state', decayedPet);
+    
+    // Send appropriate message based on pet state
+    if (decayedPet.isAlive) {
+      figma.ui.postMessage({
+        type: 'pet-updated',
+        pet: decayedPet
+      });
+    } else {
+      figma.ui.postMessage({
+        type: 'pet-dead',
+        pet: decayedPet
+      });
+    }
+    return;
+  }
+  
   // Get current pet state for other operations
   const currentState = await figma.clientStorage.getAsync('figpet-state') || defaultPetState;
   const pet = calculatePetDecay(currentState);
@@ -163,25 +196,6 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
     case 'rename':
       pet.name = msg.name || pet.name;
       break;
-      
-    case 'advance-time':
-      // Test function: advance time by 1 day
-      const oneDayInMs = 24 * 60 * 60 * 1000;
-      const advancedPet = {
-        ...pet,
-        lastFed: pet.lastFed - oneDayInMs, // Subtract 1 day
-        lastPlayed: pet.lastPlayed - oneDayInMs, // Subtract 1 day
-        lastRested: pet.lastRested - oneDayInMs, // Subtract 1 day
-        age: pet.age + 1 // Manually increment age by 1 day
-      };
-      // Calculate decay and preserve the manually set age
-      const decayedPet = calculatePetDecay(advancedPet, true);
-      await figma.clientStorage.setAsync('figpet-state', decayedPet);
-      figma.ui.postMessage({
-        type: 'pet-updated',
-        pet: decayedPet
-      });
-      return;
   }
   
   // Save updated pet state

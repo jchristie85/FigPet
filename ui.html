@@ -273,21 +273,21 @@
                 <div class="pet-options">
                     <div class="pet-option" onclick="selectPet('pet1')">
                         <div class="pet-option-image">
-                            <img id="pet1-select-img" alt="Pet 1" style="width: 48px; height: 48px; object-fit: contain;">
+                            <div style="font-size: 48px; text-align: center;">🐕</div>
                         </div>
                         <div class="pet-option-desc">Loyal and energetic companion</div>
                     </div>
                     
                     <div class="pet-option" onclick="selectPet('pet2')">
                         <div class="pet-option-image">
-                            <img id="pet2-select-img" alt="Pet 2" style="width: 48px; height: 48px; object-fit: contain;">
+                            <div style="font-size: 48px; text-align: center;">🐱</div>
                         </div>
                         <div class="pet-option-desc">Independent and playful friend</div>
                     </div>
                     
                     <div class="pet-option" onclick="selectPet('pet3')">
                         <div class="pet-option-image">
-                            <img id="pet3-select-img" alt="Pet 3" style="width: 48px; height: 48px; object-fit: contain;">
+                            <div style="font-size: 48px; text-align: center;">🐦</div>
                         </div>
                         <div class="pet-option-desc">Cheerful and chirpy companion</div>
                     </div>
@@ -301,7 +301,7 @@
                 <div class="pet-name" id="petName">Loading...</div>
                 <div class="pet-age" id="petAge">Age: 0 days</div>
                 <div class="pet-visual" id="petVisual">
-                    <img id="petImage" src="" alt="Pet" style="width: 64px; height: 64px; object-fit: contain;">
+                    <div id="petImage" style="font-size: 64px; text-align: center;">🐾</div>
                 </div>
                 
                 <div class="stats">
@@ -338,7 +338,6 @@
         </div>
     </div>
 
-<script src="pet_images.js"></script>
 <script>
         let currentPet = null;
         let petTypes = null;
@@ -385,29 +384,34 @@
                 hungerBar.classList.remove('flashing');
             }
             
-            // Update pet visual based on type and mood using images
+            // Update pet visual based on type and mood using emojis
             const petImage = document.getElementById('petImage');
-            let imageState = 'default';
+            let emoji = '🐾';
+            
+            // Base emojis for pet types
+            const baseEmojis = {
+                pet1: '🐕',
+                pet2: '🐱',
+                pet3: '🐦'
+            };
             
             if (!pet.isAlive) {
-                imageState = 'passed-away';
+                emoji = '💀';
             } else if (pet.hunger < 10 || pet.happiness < 10 || pet.energy < 10) {
                 // Very withered - almost dead
-                imageState = 'tired';
+                emoji = '😵';
             } else if (pet.hunger < 30 || pet.happiness < 30 || pet.energy < 30) {
                 // Withered and sad
-                imageState = 'sad';
+                emoji = '😢';
             } else if (pet.hunger < 50 || pet.happiness < 50 || pet.energy < 50) {
                 // Sad but not withered
-                imageState = 'sad';
+                emoji = '😐';
             } else {
                 // Happy and healthy
-                imageState = 'default';
+                emoji = baseEmojis[pet.type] || '😊';
             }
             
-            // Set the image source based on pet type and state using base64 data
-            const imageFilename = `${pet.type}-${imageState}.png`;
-            petImage.src = getPetImage(imageFilename);
+            petImage.textContent = emoji;
             
             // Update status message
             const status = document.getElementById('statusMessage');
@@ -461,11 +465,6 @@
             petTypes = types;
             document.getElementById('petSelectionScreen').style.display = 'block';
             document.getElementById('mainScreen').style.display = 'none';
-            
-            // Set up pet selection images
-            document.getElementById('pet1-select-img').src = getPetImage('pet1-default.png');
-            document.getElementById('pet2-select-img').src = getPetImage('pet2-default.png');
-            document.getElementById('pet3-select-img').src = getPetImage('pet3-default.png');
         }
         
         function showMainScreen() {

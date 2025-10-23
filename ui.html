@@ -139,57 +139,133 @@
         .dead-pet .pet-visual {
             animation: none;
         }
+        
+        /* Pet Selection Screen Styles */
+        .pet-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .pet-option {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+        
+        .pet-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .pet-option-emoji {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .pet-option-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .pet-option-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="pet-display" id="petDisplay">
-            <div class="pet-name" id="petName">Loading...</div>
-            <div class="pet-age" id="petAge">Age: 0 days</div>
-            <div class="pet-visual" id="petVisual">🐾</div>
-            
-            <div class="stats">
-                <div class="stat">
-                    <div class="stat-label">Hunger</div>
-                    <div class="stat-bar">
-                        <div class="stat-fill hunger-fill" id="hungerBar" style="width: 100%"></div>
+        <!-- Pet Selection Screen -->
+        <div id="petSelectionScreen" style="display: none;">
+            <div class="pet-display">
+                <div class="pet-name">Choose Your Pet!</div>
+                <div class="status-message">Select a companion to care for</div>
+                
+                <div class="pet-options">
+                    <div class="pet-option" onclick="selectPet('dog')">
+                        <div class="pet-option-emoji">🐕</div>
+                        <div class="pet-option-name">Buddy</div>
+                        <div class="pet-option-desc">Loyal and energetic companion</div>
                     </div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Happiness</div>
-                    <div class="stat-bar">
-                        <div class="stat-fill happiness-fill" id="happinessBar" style="width: 100%"></div>
+                    
+                    <div class="pet-option" onclick="selectPet('cat')">
+                        <div class="pet-option-emoji">🐱</div>
+                        <div class="pet-option-name">Whiskers</div>
+                        <div class="pet-option-desc">Independent and playful friend</div>
                     </div>
-                </div>
-                <div class="stat">
-                    <div class="stat-label">Energy</div>
-                    <div class="stat-bar">
-                        <div class="stat-fill energy-fill" id="energyBar" style="width: 100%"></div>
+                    
+                    <div class="pet-option" onclick="selectPet('bird')">
+                        <div class="pet-option-emoji">🐦</div>
+                        <div class="pet-option-name">Tweetie</div>
+                        <div class="pet-option-desc">Cheerful and chirpy companion</div>
                     </div>
                 </div>
             </div>
-            
-            <div class="status-message" id="statusMessage">Welcome to FigPet!</div>
         </div>
         
-        <div class="controls">
-            <button class="btn feed" id="feedBtn" onclick="feedPet()">🍎 Feed</button>
-            <button class="btn play" id="playBtn" onclick="playWithPet()">🎮 Play</button>
-            <button class="btn rest" id="restBtn" onclick="restPet()">😴 Rest</button>
-            <button class="btn reset" id="resetBtn" onclick="resetPet()">🔄 Reset</button>
+        <!-- Main Pet Care Screen -->
+        <div id="mainScreen">
+            <div class="pet-display" id="petDisplay">
+                <div class="pet-name" id="petName">Loading...</div>
+                <div class="pet-age" id="petAge">Age: 0 days</div>
+                <div class="pet-visual" id="petVisual">🐾</div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-label">Hunger</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill hunger-fill" id="hungerBar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Happiness</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill happiness-fill" id="happinessBar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Energy</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill energy-fill" id="energyBar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="status-message" id="statusMessage">Welcome to FigPet!</div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn feed" id="feedBtn" onclick="feedPet()">🍎 Feed</button>
+                <button class="btn play" id="playBtn" onclick="playWithPet()">🎮 Play</button>
+                <button class="btn rest" id="restBtn" onclick="restPet()">😴 Rest</button>
+                <button class="btn reset" id="resetBtn" onclick="resetPet()">🔄 Reset</button>
+            </div>
         </div>
     </div>
 
     <script>
         let currentPet = null;
+        let petTypes = null;
         
         // Listen for messages from the plugin
         window.onmessage = (event) => {
             const message = event.data.pluginMessage;
             
             switch (message.type) {
+                case 'show-pet-selection':
+                    showPetSelection(message.petTypes);
+                    break;
                 case 'pet-loaded':
                 case 'pet-updated':
+                    showMainScreen();
                     updatePetDisplay(message.pet);
                     break;
                 case 'pet-dead':
@@ -207,14 +283,22 @@
             document.getElementById('happinessBar').style.width = `${pet.happiness}%`;
             document.getElementById('energyBar').style.width = `${pet.energy}%`;
             
-            // Update pet visual based on mood
+            // Update pet visual based on type and mood
             const visual = document.getElementById('petVisual');
-            if (pet.hunger < 20 || pet.happiness < 20 || pet.energy < 20) {
+            const baseEmojis = {
+                dog: '🐕',
+                cat: '🐱', 
+                bird: '🐦'
+            };
+            
+            if (!pet.isAlive) {
+                visual.textContent = '💀';
+            } else if (pet.hunger < 20 || pet.happiness < 20 || pet.energy < 20) {
                 visual.textContent = '😰';
             } else if (pet.hunger < 50 || pet.happiness < 50 || pet.energy < 50) {
                 visual.textContent = '😐';
             } else {
-                visual.textContent = '😊';
+                visual.textContent = baseEmojis[pet.type] || '😊';
             }
             
             // Update status message
@@ -258,6 +342,26 @@
             if (confirm('Are you sure you want to reset your pet? This cannot be undone!')) {
                 parent.postMessage({ pluginMessage: { type: 'reset' } }, '*');
             }
+        }
+        
+        function showPetSelection(types) {
+            petTypes = types;
+            document.getElementById('petSelectionScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+        }
+        
+        function showMainScreen() {
+            document.getElementById('petSelectionScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+        
+        function selectPet(petType) {
+            parent.postMessage({ 
+                pluginMessage: { 
+                    type: 'select-pet', 
+                    petType: petType 
+                } 
+            }, '*');
         }
     </script>
 </body>

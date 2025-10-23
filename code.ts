@@ -3,6 +3,7 @@
 
 interface PetState {
   name: string;
+  type: string;          // pet type: 'dog', 'cat', 'bird'
   hunger: number;        // 0-100, decreases over time
   happiness: number;     // 0-100, decreases over time
   energy: number;        // 0-100, decreases over time
@@ -14,9 +15,29 @@ interface PetState {
   birthDate: number;     // timestamp of creation
 }
 
+// Pet type configurations
+const petTypes = {
+  dog: {
+    name: "Buddy",
+    emoji: "🐕",
+    description: "Loyal and energetic companion"
+  },
+  cat: {
+    name: "Whiskers", 
+    emoji: "🐱",
+    description: "Independent and playful friend"
+  },
+  bird: {
+    name: "Tweetie",
+    emoji: "🐦", 
+    description: "Cheerful and chirpy companion"
+  }
+};
+
 // Default pet state
 const defaultPetState: PetState = {
   name: "FigPet",
+  type: "dog",
   hunger: 100,
   happiness: 100,
   energy: 100,
@@ -59,16 +80,24 @@ figma.showUI(__html__, { width: 300, height: 400 });
 
 // Load pet state on plugin start
 figma.clientStorage.getAsync('figpet-state').then((savedState: PetState | undefined) => {
-  const petState = savedState ? calculatePetDecay(savedState) : defaultPetState;
-  
-  // Send initial pet state to UI
-  figma.ui.postMessage({
-    type: 'pet-loaded',
-    pet: petState
-  });
-  
-  // Save updated state after decay calculation
-  figma.clientStorage.setAsync('figpet-state', petState);
+  if (savedState) {
+    // Pet exists, load it with decay calculation
+    const petState = calculatePetDecay(savedState);
+    
+    figma.ui.postMessage({
+      type: 'pet-loaded',
+      pet: petState
+    });
+    
+    // Save updated state after decay calculation
+    figma.clientStorage.setAsync('figpet-state', petState);
+  } else {
+    // No pet exists, show selection screen
+    figma.ui.postMessage({
+      type: 'show-pet-selection',
+      petTypes: petTypes
+    });
+  }
 });
 
 // Handle messages from UI
@@ -86,6 +115,21 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
   }
   
   switch (msg.type) {
+    case 'select-pet':
+      // Create new pet with selected type
+      const selectedType = msg.petType;
+      const newPet = {
+        ...defaultPetState,
+        name: petTypes[selectedType].name,
+        type: selectedType
+      };
+      await figma.clientStorage.setAsync('figpet-state', newPet);
+      figma.ui.postMessage({
+        type: 'pet-loaded',
+        pet: newPet
+      });
+      return;
+      
     case 'feed':
       pet.hunger = Math.min(100, pet.hunger + 30);
       pet.lastFed = Date.now();
@@ -108,11 +152,11 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
       break;
       
     case 'reset':
-      const newPet = { ...defaultPetState, name: pet.name };
-      await figma.clientStorage.setAsync('figpet-state', newPet);
+      const resetPet = { ...defaultPetState, name: pet.name, type: pet.type };
+      await figma.clientStorage.setAsync('figpet-state', resetPet);
       figma.ui.postMessage({
         type: 'pet-loaded',
-        pet: newPet
+        pet: resetPet
       });
       return;
   }

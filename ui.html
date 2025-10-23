@@ -246,7 +246,7 @@
                 <button class="btn feed" id="feedBtn" onclick="feedPet()">🍎 Feed</button>
                 <button class="btn play" id="playBtn" onclick="playWithPet()">🎮 Play</button>
                 <button class="btn rest" id="restBtn" onclick="restPet()">😴 Rest</button>
-                <button class="btn reset" id="resetBtn" onclick="resetPet()">🔄 Reset</button>
+                <button class="btn reset" id="resetBtn" onclick="resetPet()">🔄 New Pet</button>
             </div>
         </div>
     </div>
@@ -339,7 +339,7 @@
         }
         
         function resetPet() {
-            if (confirm('Are you sure you want to reset your pet? This cannot be undone!')) {
+            if (confirm('Are you sure you want to start over with a new pet? Your current pet will be lost forever!')) {
                 parent.postMessage({ pluginMessage: { type: 'reset' } }, '*');
             }
         }

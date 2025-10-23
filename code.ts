@@ -117,7 +117,7 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
   switch (msg.type) {
     case 'select-pet':
       // Create new pet with selected type
-      const selectedType = msg.petType;
+      const selectedType = msg.petType as keyof typeof petTypes;
       const newPet = {
         ...defaultPetState,
         name: petTypes[selectedType].name,
@@ -152,11 +152,11 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
       break;
       
     case 'reset':
-      const resetPet = { ...defaultPetState, name: pet.name, type: pet.type };
-      await figma.clientStorage.setAsync('figpet-state', resetPet);
+      // Completely reset the plugin - remove saved pet state
+      await figma.clientStorage.deleteAsync('figpet-state');
       figma.ui.postMessage({
-        type: 'pet-loaded',
-        pet: resetPet
+        type: 'show-pet-selection',
+        petTypes: petTypes
       });
       return;
   }

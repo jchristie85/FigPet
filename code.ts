@@ -102,6 +102,34 @@ figma.clientStorage.getAsync('figpet-state').then((savedState: PetState | undefi
 
 // Handle messages from UI
 figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
+  // Handle special cases that don't require pet state
+  if (msg.type === 'reset') {
+    // Completely reset the plugin - remove saved pet state
+    await figma.clientStorage.deleteAsync('figpet-state');
+    figma.ui.postMessage({
+      type: 'show-pet-selection',
+      petTypes: petTypes
+    });
+    return;
+  }
+  
+  if (msg.type === 'select-pet') {
+    // Create new pet with selected type
+    const selectedType = msg.petType as keyof typeof petTypes;
+    const newPet = {
+      ...defaultPetState,
+      name: petTypes[selectedType].name,
+      type: selectedType
+    };
+    await figma.clientStorage.setAsync('figpet-state', newPet);
+    figma.ui.postMessage({
+      type: 'pet-loaded',
+      pet: newPet
+    });
+    return;
+  }
+  
+  // Get current pet state for other operations
   const currentState = await figma.clientStorage.getAsync('figpet-state') || defaultPetState;
   const pet = calculatePetDecay(currentState);
   
@@ -115,21 +143,6 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
   }
   
   switch (msg.type) {
-    case 'select-pet':
-      // Create new pet with selected type
-      const selectedType = msg.petType as keyof typeof petTypes;
-      const newPet = {
-        ...defaultPetState,
-        name: petTypes[selectedType].name,
-        type: selectedType
-      };
-      await figma.clientStorage.setAsync('figpet-state', newPet);
-      figma.ui.postMessage({
-        type: 'pet-loaded',
-        pet: newPet
-      });
-      return;
-      
     case 'feed':
       pet.hunger = Math.min(100, pet.hunger + 30);
       pet.lastFed = Date.now();
@@ -150,15 +163,6 @@ figma.ui.onmessage = async (msg: {type: string, [key: string]: any}) => {
     case 'rename':
       pet.name = msg.name || pet.name;
       break;
-      
-    case 'reset':
-      // Completely reset the plugin - remove saved pet state
-      await figma.clientStorage.deleteAsync('figpet-state');
-      figma.ui.postMessage({
-        type: 'show-pet-selection',
-        petTypes: petTypes
-      });
-      return;
       
     case 'advance-time':
       // Test function: advance time by 1 day

@@ -270,28 +270,28 @@
                     <input type="text" id="petNameInput" placeholder="Enter pet name..." maxlength="20" onkeypress="handleNameInput(event)">
                 </div>
                 
-                <div class="pet-options">
-                    <div class="pet-option" onclick="selectPet('pet1')">
-                        <div class="pet-option-image">
-                            <img id="pet1-select-img" alt="Pet 1" style="width: 48px; height: 48px; object-fit: contain;">
-                        </div>
-                        <div class="pet-option-desc">Loyal and energetic companion</div>
-                    </div>
-                    
-                    <div class="pet-option" onclick="selectPet('pet2')">
-                        <div class="pet-option-image">
-                            <img id="pet2-select-img" alt="Pet 2" style="width: 48px; height: 48px; object-fit: contain;">
-                        </div>
-                        <div class="pet-option-desc">Independent and playful friend</div>
-                    </div>
-                    
-                    <div class="pet-option" onclick="selectPet('pet3')">
-                        <div class="pet-option-image">
-                            <img id="pet3-select-img" alt="Pet 3" style="width: 48px; height: 48px; object-fit: contain;">
-                        </div>
-                        <div class="pet-option-desc">Cheerful and chirpy companion</div>
-                    </div>
-                </div>
+                       <div class="pet-options">
+                           <div class="pet-option" onclick="selectPet('pet1')">
+                               <div class="pet-option-image">
+                                   <img id="pet1-select-img" alt="Pet 1" style="width: 48px; height: 48px; object-fit: contain;">
+                               </div>
+                               <div class="pet-option-desc">Loyal and energetic companion</div>
+                           </div>
+
+                           <div class="pet-option" onclick="selectPet('pet2')" style="display: none;">
+                               <div class="pet-option-image">
+                                   <img id="pet2-select-img" alt="Pet 2" style="width: 48px; height: 48px; object-fit: contain;">
+                               </div>
+                               <div class="pet-option-desc">Independent and playful friend</div>
+                           </div>
+
+                           <div class="pet-option" onclick="selectPet('pet3')" style="display: none;">
+                               <div class="pet-option-image">
+                                   <img id="pet3-select-img" alt="Pet 3" style="width: 48px; height: 48px; object-fit: contain;">
+                               </div>
+                               <div class="pet-option-desc">Cheerful and chirpy companion</div>
+                           </div>
+                       </div>
             </div>
         </div>
         
@@ -407,7 +407,21 @@
             // Set the image source based on pet type and state
             const imageFilename = `${pet.type}-${imageState}.png`;
             const baseUrl = 'https://raw.githubusercontent.com/jchristie85/FigPet/main/images/pets/';
-            petImage.src = baseUrl + imageFilename;
+            
+            // Test with pet1-default.png for now
+            if (pet.type === 'pet1') {
+                petImage.src = baseUrl + imageFilename;
+                petImage.onerror = function() {
+                    console.log('Main pet image failed to load, using fallback');
+                    petImage.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzAiIGZpbGw9IiNGRkY0QzciLz4KPGNpcmNsZSBjeD0iMjYiIGN5PSIyNiIgcj0iNCIgZmlsbD0iIzMzMzMzMyIvPgo8Y2lyY2xlIGN4PSIzOCIgY3k9IjI2IiByPSI0IiBmaWxsPSIjMzMzMzMzIi8+CjxwYXRoIGQ9Ik0yMCA0MEMyMCAzNiAyNiAzMiAzMiAzMkMzOCAzMiA0NCAzNiA0NCA0MCIgc3Ryb2tlPSIjMzMzMzMzIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K';
+                };
+                petImage.onload = function() {
+                    console.log('Main pet image loaded successfully');
+                };
+            } else {
+                // Fallback to emoji for other pets
+                petImage.style.display = 'none';
+            }
             
             // Update status message
             const status = document.getElementById('statusMessage');
@@ -462,11 +476,25 @@
             document.getElementById('petSelectionScreen').style.display = 'block';
             document.getElementById('mainScreen').style.display = 'none';
             
-            // Set up pet selection images - using GitHub raw URLs
+            // Set up pet selection images - using GitHub raw URLs with fallback
             const baseUrl = 'https://raw.githubusercontent.com/jchristie85/FigPet/main/images/pets/';
-            document.getElementById('pet1-select-img').src = baseUrl + 'pet1-default.png';
-            document.getElementById('pet2-select-img').src = baseUrl + 'pet2-default.png';
-            document.getElementById('pet3-select-img').src = baseUrl + 'pet3-default.png';
+            const pet1Img = document.getElementById('pet1-select-img');
+            const pet2Img = document.getElementById('pet2-select-img');
+            const pet3Img = document.getElementById('pet3-select-img');
+            
+            // Test with single image first
+            pet1Img.src = baseUrl + 'pet1-default.png';
+            pet1Img.onerror = function() {
+                console.log('Image failed to load, trying fallback');
+                pet1Img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzAiIGZpbGw9IiNGRkY0QzciLz4KPGNpcmNsZSBjeD0iMjYiIGN5PSIyNiIgcj0iNCIgZmlsbD0iIzMzMzMzMyIvPgo8Y2lyY2xlIGN4PSIzOCIgY3k9IjI2IiByPSI0IiBmaWxsPSIjMzMzMzMzIi8+CjxwYXRoIGQ9Ik0yMCA0MEMyMCAzNiAyNiAzMiAzMiAzMkMzOCAzMiA0NCAzNiA0NCA0MCIgc3Ryb2tlPSIjMzMzMzMzIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K';
+            };
+            pet1Img.onload = function() {
+                console.log('Pet1 image loaded successfully');
+            };
+            
+            // Temporarily use emojis for other pets
+            pet2Img.style.display = 'none';
+            pet3Img.style.display = 'none';
         }
         
         function showMainScreen() {

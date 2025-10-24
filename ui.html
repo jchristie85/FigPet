@@ -406,7 +406,8 @@
             
             // Set the image source based on pet type and state
             const imageFilename = `${pet.type}-${imageState}.png`;
-            petImage.src = `images/pets/${imageFilename}`;
+            const baseUrl = 'https://raw.githubusercontent.com/jchristie85/FigPet/main/images/pets/';
+            petImage.src = baseUrl + imageFilename;
             
             // Update status message
             const status = document.getElementById('statusMessage');
@@ -461,10 +462,11 @@
             document.getElementById('petSelectionScreen').style.display = 'block';
             document.getElementById('mainScreen').style.display = 'none';
             
-            // Set up pet selection images - using direct file paths
-            document.getElementById('pet1-select-img').src = 'images/pets/pet1-default.png';
-            document.getElementById('pet2-select-img').src = 'images/pets/pet2-default.png';
-            document.getElementById('pet3-select-img').src = 'images/pets/pet3-default.png';
+            // Set up pet selection images - using GitHub raw URLs
+            const baseUrl = 'https://raw.githubusercontent.com/jchristie85/FigPet/main/images/pets/';
+            document.getElementById('pet1-select-img').src = baseUrl + 'pet1-default.png';
+            document.getElementById('pet2-select-img').src = baseUrl + 'pet2-default.png';
+            document.getElementById('pet3-select-img').src = baseUrl + 'pet3-default.png';
         }
         
         function showMainScreen() {
